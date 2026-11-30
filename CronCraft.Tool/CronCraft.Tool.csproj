@@ -9,7 +9,7 @@
     <PackageId>CronCraft.Tool</PackageId>
     <Version>0.1.0</Version>
     <Authors>Teesofttech</Authors>
-    <Description>Explain and validate cron schedules from the terminal.</Description>
+    <Description>Explain, validate, and preview cron schedules from the terminal.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/teesofttech/CronCraft</RepositoryUrl>
