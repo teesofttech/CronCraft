@@ -158,6 +158,44 @@ Stable error codes are available through `CronValidationErrorCodes`:
 
 ---
 
+## Preview upcoming runs
+
+Use `CronSchedule` to see when a cron expression is due to run. The timezone
+determines which local dates and times the expression matches.
+
+```csharp
+using CronCraft;
+
+var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
+var from = new DateTimeOffset(2026, 3, 27, 9, 0, 0, TimeSpan.Zero);
+var runs = CronSchedule.GetNextOccurrences("0 9 * * MON-FRI", from, 5, timeZone);
+// First result is 2026-03-30 09:00 +01:00.
+```
+
+- `GetNextOccurrence` returns one match. `GetNextOccurrences` returns up to the
+  requested number. Both search strictly after the starting instant and default
+  to UTC. Results are ordered by instant, without duplicates, and retain their
+  offsets in the schedule timezone.
+- A skipped local time produces no run. A repeated local time produces both
+  matching instants, with their distinct offsets.
+- Five-field Unix expressions and six- or seven-field Quartz expressions support
+  lists, ranges, steps, and named months and weekdays. Unix uses `0` or `7` for
+  Sunday. Quartz preview uses `1` for Sunday through `7` for Saturday and also
+  accepts `0` as Sunday. `ToHumanReadable` uses legacy zero-based numbering for
+  plain numeric weekdays. Use a name such as `MON` when sharing expressions
+  between the two APIs. Quartz day modifiers include `L`, `LW`, `nW`, `nL`, and `n#k`.
+  If the day in `nW` exceeds the month length, the search starts at month end
+  and stays within that month. A day field set to `*` or `?` defers to
+  the other day field. When both are restricted, either can match. In Unix,
+  a leading wildcard in a day field, including a stepped wildcard, requires
+  both day fields to match.
+- Periodic aliases such as `@daily` work. `@reboot` has no scheduled instant.
+  A schedule with no future match throws `InvalidCronExpressionException` with
+  the `no_future_occurrence` code. If a finite schedule has some matches but
+  fewer than requested, the API returns the remaining matches.
+
+Preview adds no package dependencies.
+
 ## English schedules to cron
 
 `EnglishCronParser.TryParse` converts common English schedules into five-field
