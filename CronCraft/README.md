@@ -307,6 +307,7 @@ cron expressions keep their existing behavior.
 - Turkish (`tr`)
 - Arabic (`ar`)
 - Russian (`ru`)
+- Polish (`pl`)
 - Easily extendable via custom mappings
 
 Localized descriptions use language-specific ordinals, conjunctions, ranges,
@@ -374,6 +375,17 @@ string description = "0 9 * * MON-FRI".ToHumanReadable(russian);
 Russian defaults to a 24-hour clock (`HH:mm`). Full weekday names and month names
 are inflected in descriptions. The single-letter weekday labels are distinct,
 for example `П` for Monday and `Я` for Friday.
+
+```csharp
+var polish = new CronSettings { Language = "pl", DayNameFormat = "full" };
+
+string description = "0 9 * * MON-FRI".ToHumanReadable(polish);
+// Codziennie od poniedziałku do piątku o 09:00
+```
+
+Polish defaults to a 24-hour clock (`HH:mm`). Descriptions use inflected weekday
+and month names and Polish plural forms. Single-letter weekday labels are
+distinct, including `P` for Monday and `Ą` for Friday.
 
 ---
 

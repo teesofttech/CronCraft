@@ -11,6 +11,7 @@ internal static class BuiltInLocalization
         "tr" => TurkishLocalizationProvider.ClockFormat,
         "hi" => HindiLocalizationProvider.ClockFormat,
         "ru" => RussianLocalizationProvider.ClockFormat,
+        "pl" => PolishLocalizationProvider.ClockFormat,
         _ => System.Globalization.CultureInfo.InvariantCulture
     };
 
@@ -24,6 +25,7 @@ internal static class BuiltInLocalization
             "tr" => TurkishLocalizationProvider.Instance,
             "hi" => HindiLocalizationProvider.Instance,
             "ru" => RussianLocalizationProvider.Instance,
+            "pl" => PolishLocalizationProvider.Instance,
             _ => null
         };
         return (custom, builtIn) switch

@@ -11,7 +11,7 @@ namespace CronCraft.Models
 
         /// <summary>
         /// Language used for output formatting.
-        /// Built-in values: "en", "es", "fr", "de", "pt", "it", "nl", "zh", "ja", "ko", "tr", "ar", "hi", and "ru".
+        /// Built-in values: "en", "es", "fr", "de", "pt", "it", "nl", "zh", "ja", "ko", "tr", "ar", "hi", "ru", and "pl".
         /// Additional language codes can be supplied by a <see cref="LocalizationProvider"/>.
         /// Default is "en".
         /// </summary>
