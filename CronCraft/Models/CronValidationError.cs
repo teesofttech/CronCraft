@@ -14,7 +14,7 @@ public sealed record CronValidationError(
     string? Value = null);
 
 /// <summary>
-/// Stable error codes returned by CronCraft's non-throwing APIs.
+/// Stable error codes used in CronCraft validation details.
 /// </summary>
 public static class CronValidationErrorCodes
 {
@@ -41,4 +41,7 @@ public static class CronValidationErrorCodes
 
     /// <summary>A CronCraft setting is invalid.</summary>
     public const string InvalidSettings = "invalid_settings";
+
+    /// <summary>The schedule has no occurrence after the given starting instant.</summary>
+    public const string NoFutureOccurrence = "no_future_occurrence";
 }
