@@ -970,10 +970,10 @@ public static class CronHelper
             if (TryGetMonthName(month, localization, out var monthName))
                 return Complete($"{localization.Phrase(EveryYearOnMonthDay, monthName, ordinal)} {localization.Phrase(AtTime, time)}");
 
-            if (TryDescribeMonthParts(month, localization, grammar, out var monthParts))
+            if (TryExpandValues(month, out var months))
             {
-                var dates = monthParts
-                    .Select(value => localization.Phrase(MonthAndDay, value, ordinal))
+                var dates = months
+                    .Select(value => localization.Phrase(MonthAndDay, GetMonthName(value, localization), ordinal))
                     .ToList();
                 return Complete($"{localization.Phrase(EveryYearOnDates, grammar.Join(dates))} {localization.Phrase(AtTime, time)}");
             }
@@ -1418,11 +1418,14 @@ public static class CronHelper
         if (!int.TryParse(month, out var monthNumber) || monthNumber is < 1 or > 12)
             return false;
 
+        monthName = GetMonthName(monthNumber, localization);
+        return true;
+    }
+
+    private static string GetMonthName(int monthNumber, ScheduleLocalization localization)
+    {
         if (localization.Provider?.GetMonthName(monthNumber) is { } customName)
-        {
-            monthName = customName;
-            return true;
-        }
+            return customName;
 
         var names = localization.Language switch
         {
@@ -1473,8 +1476,7 @@ public static class CronHelper
             }
         };
 
-        monthName = names[monthNumber - 1];
-        return true;
+        return names[monthNumber - 1];
     }
 
     private static bool TryDescribeTimePattern(
