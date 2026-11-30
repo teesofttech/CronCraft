@@ -25,6 +25,8 @@ public sealed class TurkishLocalizationTest
     [DataRow("0 9 * JAN-MAR *", "Ocak ile Mart arasında her gün saat 09:00'da")]
     [DataRow("0 9 * JAN,MAR *", "Ocak ve Mart aylarında her gün saat 09:00'da")]
     [DataRow("0 9 1 JAN,JUL *", "Her yıl 1 Ocak ve 1 Temmuz tarihlerinde saat 09:00'da")]
+    [DataRow("0 9 15 JAN-MAR *", "Her yıl 15 Ocak, 15 Şubat ve 15 Mart tarihlerinde saat 09:00'da")]
+    [DataRow("0 9 15 JAN-FEB,JUL *", "Her yıl 15 Ocak, 15 Şubat ve 15 Temmuz tarihlerinde saat 09:00'da")]
     [DataRow("30 10 15 MAR *", "Her yıl 15 Mart tarihinde saat 10:30'da")]
     [DataRow("0 9 1-3 * *", "Her ayın 1. günü ile 3. günü arasında her gün saat 09:00'da")]
     [DataRow("0 9 1,15 * *", "Her ayın 1 ve 15. günlerinde saat 09:00'da")]
@@ -122,6 +124,25 @@ public sealed class TurkishLocalizationTest
 
         Assert.AreEqual("Açılışta", cron.Convert("@reboot"));
         Assert.AreEqual("Mart ayında Pazartesi günleri saat 09:00'da", cron.Convert("0 9 * MAR MON"));
+    }
+
+    [DataTestMethod]
+    [DataRow("0 9 1 * *", "Her ayın 1. gününde saat 09:00'da")]
+    [DataRow("0 9 1,15 * *", "Her ayın 1. ve 15. günlerinde saat 09:00'da")]
+    [DataRow("0 9 1-3 * *", "Her ayın 1. günü ile 3. günü arasında her gün saat 09:00'da")]
+    [DataRow("0 0 9 15W * ?", "Her ayın 15. gününe en yakın hafta içi gününde saat 09:00'da")]
+    public void Turkish_PreservesOrdinalsFromPartialProviders(string cron, string expected)
+    {
+        var settings = new CronSettings { Language = "tr", LocalizationProvider = new CustomTurkishOrdinals() };
+
+        Assert.AreEqual(expected, cron.ToHumanReadable(settings));
+    }
+
+    private sealed class CustomTurkishOrdinals : ICronLocalizationProvider
+    {
+        public string Language => "tr";
+
+        public string FormatOrdinal(int number) => $"{number}.";
     }
 
     private sealed class CustomTurkish : ICronLocalizationProvider

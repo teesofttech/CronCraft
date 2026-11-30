@@ -431,6 +431,16 @@ public sealed class CronHelperTest
     }
 
     [TestMethod]
+    public void Test_DayOfMonthWithMonthRange_RendersEveryDate()
+    {
+        var settings = new CronSettings();
+
+        string result = CronHelper.ToHumanReadable("0 9 15 JAN-MAR *", settings);
+
+        Assert.AreEqual("Every year on January 15th, February 15th and March 15th at 09:00 AM", result);
+    }
+
+    [TestMethod]
     public void Test_NamedMonthRange_RendersLocalizedRange()
     {
         var settings = new CronSettings();

@@ -21,6 +21,8 @@ internal sealed class TurkishLocalizationProvider : ICronLocalizationProvider
         ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"];
     private static readonly string[] TimeFormats = ["H:mm", "H:mm:ss", "H.mm", "H.mm.ss"];
 
+    private const string ListConjunction = " ve ";
+
     private enum NounCase { Locative, Ablative, Dative }
 
     private TurkishLocalizationProvider()
@@ -50,7 +52,7 @@ internal sealed class TurkishLocalizationProvider : ICronLocalizationProvider
     };
 
     public string FormatList(IReadOnlyList<string> values) =>
-        string.Join(", ", values.Take(values.Count - 1)) + " ve " + values[^1];
+        string.Join(", ", values.Take(values.Count - 1)) + ListConjunction + values[^1];
 
     public string FormatRange(string start, string end)
     {
@@ -60,7 +62,8 @@ internal sealed class TurkishLocalizationProvider : ICronLocalizationProvider
         return $"{start} ile {end} arasında";
     }
 
-    public string FormatOrdinalRange(string start, string end) => $"{start}. günü ile {end}. günü arasında";
+    public string FormatOrdinalRange(string start, string end) =>
+        $"{start}{OrdinalMarker(start)} günü ile {end}{OrdinalMarker(end)} günü arasında";
 
     public string? GetPhrase(CronPhrase phrase, IReadOnlyList<object> arguments) => phrase switch
     {
@@ -105,7 +108,7 @@ internal sealed class TurkishLocalizationProvider : ICronLocalizationProvider
         LastDayOfWeekInMonth => "Her ayın son {0} günü",
         LastWeekdayOfMonth => "Her ayın hafta içine denk gelen son gününde",
         LastDayOfMonth => "Her ayın son gününde",
-        NearestWeekdayToDay => "Her ayın {0}. gününe en yakın hafta içi gününde",
+        NearestWeekdayToDay => "Her ayın {0}" + OrdinalMarker(arguments[0] as string) + " gününe en yakın hafta içi gününde",
         InYears => TryReadNumber(arguments[0], out int year)
             ? "{0}'" + CaseSuffix(year, NounCase.Locative)
             : IsRange(arguments[0]) ? "{0}" : "{0} yıllarında",
@@ -125,13 +128,25 @@ internal sealed class TurkishLocalizationProvider : ICronLocalizationProvider
     private static string MonthContext(object value, string placeholder) =>
         IsRange(value) ? placeholder : placeholder + (IsList(value) ? " aylarında" : " ayında");
 
-    private static string MonthDayContext(object value, string placeholder) =>
-        IsRange(value) ? placeholder : placeholder + (IsList(value) ? ". günlerinde" : ". gününde");
+    private static string MonthDayContext(object value, string placeholder)
+    {
+        if (IsRange(value))
+            return placeholder;
+
+        var text = value as string ?? string.Empty;
+        int lastConjunction = text.LastIndexOf(ListConjunction, StringComparison.Ordinal);
+        return lastConjunction < 0
+            ? placeholder + OrdinalMarker(text) + " gününde"
+            : placeholder + OrdinalMarker(text.AsSpan(lastConjunction + ListConjunction.Length)) + " günlerinde";
+    }
+
+    private static string OrdinalMarker(ReadOnlySpan<char> ordinal) =>
+        int.TryParse(ordinal, NumberStyles.None, CultureInfo.InvariantCulture, out _) ? "." : "";
 
     private static bool IsRange(object value) => value is string text &&
         (text.EndsWith(" arasında", StringComparison.Ordinal) || text.EndsWith(" kadar", StringComparison.Ordinal));
 
-    private static bool IsList(object value) => value is string text && text.Contains(" ve ", StringComparison.Ordinal);
+    private static bool IsList(object value) => value is string text && text.Contains(ListConjunction, StringComparison.Ordinal);
 
     private static string TimeRange(IReadOnlyList<object> arguments) =>
         TryReadClockEnding(arguments[0], out int first) && TryReadClockEnding(arguments[1], out int last)
