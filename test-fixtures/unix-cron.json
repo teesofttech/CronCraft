@@ -1,0 +1,11 @@
+[
+  { "expression": "* * * * *", "description": "Every minute" },
+  { "expression": "*/5 * * * *", "description": "Every 5 minutes" },
+  { "expression": "0 * * * *", "description": "Every hour" },
+  { "expression": "0 9 * JAN MON-FRI" },
+  { "expression": "0 9 * JAN,MAR MON,WED" },
+  { "expression": "0-45/15 9-17 * * MON-FRI" },
+  { "expression": "*/61 * * * *", "errorCode": "invalid_field_value" },
+  { "expression": "0 0 * * 8", "errorCode": "invalid_field_value" },
+  { "expression": "0 0 * * 5-1", "errorCode": "invalid_range" }
+]

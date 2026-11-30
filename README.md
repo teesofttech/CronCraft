@@ -34,6 +34,11 @@ dotnet add package CronCraft
 
 ---
 
+### JavaScript and TypeScript
+
+See the [Node.js package guide](npm/README.md) for the supported cron syntax,
+usage examples, and how to try the npm tarball.
+
 ## 🛠️ Usage Example
 
 ```csharp
