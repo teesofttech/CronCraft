@@ -266,6 +266,7 @@ cron expressions keep their existing behavior.
 - Japanese (`ja`)
 - Korean (`ko`)
 - Turkish (`tr`)
+- Arabic (`ar`)
 - Easily extendable via custom mappings
 
 Localized descriptions use language-specific ordinals, conjunctions, ranges,
@@ -297,6 +298,19 @@ string description = "0 9 * * MON-FRI".ToHumanReadable(turkish);
 
 Turkish output defaults to a 24-hour clock (`HH:mm`), uses Turkish month names
 such as `Nisan`, and applies vowel harmony to suffixes on clock values.
+
+```csharp
+var arabic = new CronSettings { Language = "ar", DayNameFormat = "full" };
+
+string description = "0 9 * * MON-FRI".ToHumanReadable(arabic);
+// كل يوم من الاثنين إلى الجمعة عند الساعة 09:00
+```
+
+Arabic uses Modern Standard Arabic, Gregorian month names, Western digits
+(`0`–`9`), and 24-hour time (`HH:mm`). In HTML, render the description in
+an element with `lang="ar" dir="rtl"`. Display raw cron expressions in a
+separate left-to-right element. CronCraft returns text in logical order and
+does not insert hidden direction controls.
 
 ---
 
