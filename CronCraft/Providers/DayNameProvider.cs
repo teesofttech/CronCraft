@@ -112,7 +112,7 @@ public static class DayNameProvider
     /// <param name="settings">The language, format, and optional custom weekday names.</param>
     /// <returns>A fresh dictionary keyed by cron weekday number, with both 0 and 7 for Sunday.</returns>
     public static Dictionary<string, string> GetDayMap(CronSettings settings) =>
-        new(ResolveDayMap(settings, settings.GetMatchingLocalizationProvider()));
+        new(ResolveDayMap(settings, BuiltInLocalization.Resolve(settings)));
 
     internal static IReadOnlyDictionary<string, string> ResolveDayMap(
         CronSettings settings, ICronLocalizationProvider? provider)
