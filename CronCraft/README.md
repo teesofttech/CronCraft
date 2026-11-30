@@ -278,6 +278,74 @@ string description = "0 9 * * 1,3,5".ToHumanReadable(french);
 
 ---
 
+### Custom localization providers
+
+Implement `ICronLocalizationProvider` to add a language or customize a
+built-in one. This small Swedish example covers a Monday schedule:
+
+```csharp
+using CronCraft.Extensions;
+using CronCraft.Models;
+using CronCraft.Providers;
+
+var settings = new CronSettings
+{
+    Language = "sv",
+    DayNameFormat = "full",
+    LocalizationProvider = new SwedishLocalization()
+};
+
+Console.WriteLine("0 9 * * MON".ToHumanReadable(settings));
+// Varje måndag kl. 09:00
+
+sealed class SwedishLocalization : ICronLocalizationProvider
+{
+    public string Language => "sv";
+    public string DefaultTimeFormat => "HH:mm";
+
+    public string? GetPhrase(CronPhrase phrase, IReadOnlyList<object> arguments) => phrase switch
+    {
+        CronPhrase.EveryDayOfWeek => "Varje {0}",
+        CronPhrase.AtTime => "kl. {0}",
+        _ => null
+    };
+
+    public string? GetDayName(DayOfWeek day, CronDayNameFormat format) =>
+        day == DayOfWeek.Monday && format == CronDayNameFormat.Full ? "måndag" : null;
+}
+```
+
+For dependency injection, register providers as singletons and set the
+language through `AddCronCraft`. Then inject `CronCraftService` as usual.
+
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+
+builder.Services.AddSingleton<ICronLocalizationProvider, SwedishLocalization>();
+builder.Services.AddCronCraft(settings =>
+{
+    settings.Language = "sv";
+    settings.DayNameFormat = "full";
+});
+```
+
+- Language codes are matched case-insensitively. A matching provider set
+  directly on `CronSettings` wins. For DI registrations, the last matching
+  registration wins.
+- Returning `null` falls back per value to the selected built-in language,
+  or to English for an additional language code. A partial pack can therefore
+  produce output in more than one language. Providers can supply full, short,
+  and single weekday names, months (1–12), ordinals, occurrence names, and
+  formatting for lists and ranges.
+- A valid `CustomDayMappings` in `custom` mode takes priority for weekday
+  names. An explicit `TimeFormat` takes priority over the provider default.
+- Templates use .NET composite formatting. See `CronPhrase` for positional
+  arguments, and use the supplied argument values to choose plural forms.
+  Invalid templates or default time formats return `invalid_settings` from
+  the non-throwing API, with `LocalizationProvider` as the field.
+- Provider instances may handle concurrent calls. Keep implementations
+  stateless or otherwise thread-safe.
+
 ## 🧑‍💻 Author
 
 **Esanju Babatunde**  

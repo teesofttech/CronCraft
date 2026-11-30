@@ -285,6 +285,12 @@ string description = "0 9 * * 1,3,5".ToHumanReadable(french);
 
 ---
 
+### Custom localization providers
+
+Supply your own language pack or override phrases in a built-in language.
+See the [custom localization guide](CronCraft/README.md#custom-localization-providers)
+for direct and dependency-injection examples.
+
 ## 🧑‍💻 Author
 
 **Esanju Babatunde**  
