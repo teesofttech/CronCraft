@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CronCraft documentation for .NET, the CLI, and JavaScript. Learn cron syntax, validation, localization, and schedule previews.">
+  <meta name="theme-color" content="#12101e">
+  <title>Documentation — CronCraft</title>
+  <link rel="canonical" href="https://teesofttech.github.io/CronCraft/docs/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script type="module" src="../assets/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="../" aria-label="CronCraft home"><span class="clock-mark" aria-hidden="true"></span> CronCraft</a>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="./" aria-current="page">Documentation</a>
+        <a href="../#playground">Playground</a>
+      </nav>
+      <a class="github-link" href="https://github.com/teesofttech/CronCraft">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="docs-banner">
+      <div class="shell">
+        <h1>Documentation</h1>
+        <p>Install CronCraft, choose the right cron syntax, and see how your schedules behave.</p>
+      </div>
+    </div>
+
+    <div class="shell docs-grid">
+      <aside class="docs-sidebar">
+        <h2>On this page</h2>
+        <nav aria-label="Documentation sections">
+          <a href="#dotnet">.NET library</a>
+          <a href="#preview">Schedule previews</a>
+          <a href="#english">English to cron</a>
+          <a href="#cli">Command line</a>
+          <a href="#javascript">Node.js</a>
+          <a href="#syntax">Cron syntax</a>
+          <a href="#localization">Localization</a>
+          <a href="#errors">Errors</a>
+        </nav>
+      </aside>
+
+      <article class="guide" aria-label="CronCraft guide">
+        <section id="dotnet">
+          <h2>.NET library</h2>
+          <p>Install <a href="https://www.nuget.org/packages/CronCraft">CronCraft</a> in a .NET 8 project.</p>
+          <div class="code-block">
+            <pre><code id="nuget-command">dotnet add package CronCraft</code></pre>
+            <button class="copy-button" type="button" data-copy="nuget-command" aria-label="Copy NuGet install command">Copy</button>
+          </div>
+          <p>Call <code>ToHumanReadable</code> for a description, or use <code>TryToHumanReadable</code> or <code>TryValidate</code> when handling user input.</p>
+          <div class="code-block">
+            <pre><code id="dotnet-example">using CronCraft.Extensions;
+using CronCraft.Models;
+
+var settings = new CronSettings { DayNameFormat = "full", TimeFormat = "HH:mm" };
+var expression = "0 9 * * MON-FRI";
+
+if (expression.TryToHumanReadable(settings, out var description, out var error))
+    Console.WriteLine(description);
+else
+    Console.Error.WriteLine(error?.Message);</code></pre>
+            <button class="copy-button" type="button" data-copy="dotnet-example" aria-label="Copy C# example">Copy</button>
+          </div>
+          <p>For dependency injection, call <code>services.AddCronCraft(settings =&gt; ...)</code> and inject <code>CronCraftService</code>. See the <a href="https://github.com/teesofttech/CronCraft/blob/master/README.md#dependency-injection">dependency injection examples</a> for configuration and service usage.</p>
+        </section>
+
+        <section id="preview">
+          <h2>Schedule previews</h2>
+          <p><code>CronSchedule.GetNextOccurrence</code> and <code>GetNextOccurrences</code> evaluate Unix and supported Quartz schedules in the supplied timezone. These APIs are available in the current source. Check the <a href="https://github.com/teesofttech/CronCraft/releases">release notes</a> for package availability.</p>
+          <div class="code-block">
+            <pre><code id="preview-example">using CronCraft;
+
+var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
+var from = new DateTimeOffset(2026, 3, 27, 9, 0, 0, TimeSpan.Zero);
+var runs = CronSchedule.GetNextOccurrences("0 9 * * MON-FRI", from, 5, zone);
+// First run: 2026-03-30 09:00 +01:00</code></pre>
+            <button class="copy-button" type="button" data-copy="preview-example" aria-label="Copy C# preview example">Copy</button>
+          </div>
+          <ul>
+            <li>The starting instant is exclusive. UTC is the default schedule timezone.</li>
+            <li>Results are ordered, unique <code>DateTimeOffset</code> values with their offsets in the schedule timezone.</li>
+            <li>During daylight-saving changes, nonexistent times are skipped and repeated times return both instants.</li>
+            <li>Finite schedules may return fewer runs than requested. A schedule with no remaining run reports <code>no_future_occurrence</code>.</li>
+          </ul>
+          <p>Use named weekdays if you share plain Quartz weekday expressions between description and preview. The <a href="https://github.com/teesofttech/CronCraft/blob/master/README.md#preview-upcoming-runs">preview API notes</a> explain numbering and calendar rules.</p>
+        </section>
+
+        <section id="english">
+          <h2>English to cron</h2>
+          <p><code>EnglishCronParser.TryParse</code> converts supported phrases into five-field Unix cron. This API is available in the current .NET source.</p>
+          <div class="code-block">
+            <pre><code id="english-example">using CronCraft;
+
+if (EnglishCronParser.TryParse("weekdays at 18:00", out var cron, out var error))
+    Console.WriteLine(cron); // 0 18 * * 1-5
+else
+    Console.Error.WriteLine(error?.Message);</code></pre>
+            <button class="copy-button" type="button" data-copy="english-example" aria-label="Copy English parser example">Copy</button>
+          </div>
+          <p>Try <code>every 15 minutes</code>, <code>daily at 9:30 AM</code>, or <code>every Monday at 9am</code>. See the <a href="https://github.com/teesofttech/CronCraft/blob/master/README.md#english-schedules-to-cron">supported phrase grammar</a> for accepted forms and ambiguity rules.</p>
+        </section>
+
+        <section id="cli">
+          <h2>Command line</h2>
+          <p>Build and install the tool from a checkout with the .NET 8 SDK.</p>
+          <div class="code-block">
+            <pre><code id="cli-install">dotnet pack CronCraft.Tool -c Release -o ./artifacts
+dotnet tool install --global CronCraft.Tool --add-source ./artifacts --version 0.1.0</code></pre>
+            <button class="copy-button" type="button" data-copy="cli-install" aria-label="Copy CLI installation commands">Copy</button>
+          </div>
+          <div class="table-wrap" tabindex="0" aria-label="CLI commands">
+            <table>
+              <thead><tr><th scope="col">Command</th><th scope="col">Purpose</th></tr></thead>
+              <tbody>
+                <tr><td><code>explain</code></td><td>Describe an expression with optional language, day-name, timezone, and clock settings.</td></tr>
+                <tr><td><code>validate</code></td><td>Check whether an expression is supported.</td></tr>
+                <tr><td><code>next</code></td><td>List upcoming runs. Use <code>--timezone</code>, <code>--from</code>, and <code>--count</code> to make the preview reproducible.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-block">
+            <pre><code id="cli-example">croncraft explain "0 9 * * MON-FRI" --language fr --day-format full
+croncraft validate "*/15 * * * *"
+croncraft next "30 2 * * *" --timezone America/New_York \
+  --from 2026-03-07T00:00:00Z --count 2 --json</code></pre>
+            <button class="copy-button" type="button" data-copy="cli-example" aria-label="Copy CLI usage examples">Copy</button>
+          </div>
+          <p><code>next</code> defaults to five runs after the current instant in UTC. The count can be set from 1 to 100. All three commands accept <code>--json</code> and return <code>schemaVersion: 1</code>.</p>
+          <p>Exit code <code>0</code> indicates success, <code>1</code> indicates a validation or schedule error, and <code>2</code> indicates invalid command-line usage. Errors go to standard error. See the <a href="https://github.com/teesofttech/CronCraft/tree/master/CronCraft.Tool#readme">CLI reference</a> for more examples.</p>
+        </section>
+
+        <section id="javascript">
+          <h2>Node.js</h2>
+          <p>The <a href="https://www.npmjs.com/package/@teesofttech/croncraft">npm package</a> supports Node.js 22 or later with ES modules and TypeScript declarations.</p>
+          <div class="code-block">
+            <pre><code id="npm-command">npm install @teesofttech/croncraft</code></pre>
+            <button class="copy-button" type="button" data-copy="npm-command" aria-label="Copy npm install command">Copy</button>
+          </div>
+          <div class="code-block">
+            <pre><code id="npm-example">import { tryExplain, validate } from "@teesofttech/croncraft";
+
+const expression = "0 9 * * MON-FRI";
+const validation = validate(expression);
+
+if (!validation.valid) {
+  console.error(validation.error.code, validation.error.message);
+} else {
+  const result = tryExplain(expression);
+  if (result.ok) console.log(result.description);
+  else console.error(result.error.message);
+}</code></pre>
+            <button class="copy-button" type="button" data-copy="npm-example" aria-label="Copy JavaScript example">Copy</button>
+          </div>
+          <p>The npm API and browser playground support common five-field Unix syntax and English descriptions. Leave at least one of the two day fields as <code>*</code>. See the <a href="https://github.com/teesofttech/CronCraft/tree/master/npm#readme">npm package reference</a> for the support matrix.</p>
+        </section>
+
+        <section id="syntax">
+          <h2>Cron syntax</h2>
+          <p>Five-field Unix expressions list minute, hour, day of month, month, and day of week, in that order. Use <a href="../#playground">the playground</a> to see a field-by-field breakdown.</p>
+          <div class="table-wrap" tabindex="0" aria-label="Unix cron examples">
+            <table>
+              <thead><tr><th scope="col">Expression</th><th scope="col">Schedule</th></tr></thead>
+              <tbody>
+                <tr><td><code>*/15 * * * *</code></td><td>Every 15 minutes</td></tr>
+                <tr><td><code>0 9 * * MON-FRI</code></td><td>At 09:00 on weekdays</td></tr>
+                <tr><td><code>0 9 1,15 * *</code></td><td>At 09:00 on the 1st and 15th</td></tr>
+                <tr><td><code>0 9 * JAN-MAR *</code></td><td>At 09:00 from January through March</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Quartz expressions can include seconds and an optional year. The .NET library and CLI support day modifiers such as <code>L</code>, <code>W</code>, and <code>#</code>, and aliases such as <code>@daily</code>. Consult the <a href="https://github.com/teesofttech/CronCraft/blob/master/README.md#preview-upcoming-runs">API syntax and preview notes</a> for day matching and supported ranges.</p>
+          <div class="table-wrap" tabindex="0" aria-label="Feature and runtime support">
+            <table>
+              <thead><tr><th scope="col">Feature</th><th scope="col">.NET library</th><th scope="col">CLI</th><th scope="col">npm</th></tr></thead>
+              <tbody>
+                <tr><td>Explain and validate</td><td>Yes</td><td>Yes</td><td>Five-field Unix</td></tr>
+                <tr><td>Quartz and aliases</td><td>Supported subset</td><td>Supported subset</td><td>—</td></tr>
+                <tr><td>Localized descriptions</td><td>Yes</td><td>Yes</td><td>English</td></tr>
+                <tr><td>Timezone-aware previews</td><td>Current source</td><td>Current source</td><td>—</td></tr>
+                <tr><td>English to cron</td><td>Current source</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="localization">
+          <h2>Localization</h2>
+          <p>Set <code>CronSettings.Language</code> when using .NET or <code>--language</code> when explaining an expression from the CLI. The .NET library accepts <code>full</code>, <code>short</code>, <code>single</code>, and <code>custom</code> weekday formats. The CLI accepts the three built-in formats.</p>
+          <p>See the <a href="https://github.com/teesofttech/CronCraft/blob/master/README.md#-languages-supported">language list</a> and <a href="https://github.com/teesofttech/CronCraft/blob/master/CronCraft/README.md#custom-localization-providers">custom provider guide</a> for localized examples, formatting, and extension points.</p>
+        </section>
+
+        <section id="errors">
+          <h2>Handling errors</h2>
+          <p>Structured validation failures provide a <code>code</code>, <code>message</code>, and the offending <code>field</code> and <code>value</code> when available. Pass the code to your application logic and use the message when showing users what to fix.</p>
+          <div class="code-block">
+            <pre><code id="error-example">croncraft validate "*/61 * * * *" --json</code></pre>
+            <button class="copy-button" type="button" data-copy="error-example" aria-label="Copy validation error example">Copy</button>
+          </div>
+          <p>This example reports <code>invalid_field_value</code> for the <code>minute</code> field. See the <a href="https://github.com/teesofttech/CronCraft/blob/master/README.md#-validation-and-non-throwing-conversion">.NET error-code reference</a> for the other codes.</p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="../"><span class="clock-mark" aria-hidden="true"></span> CronCraft</a>
+      <nav aria-label="Footer">
+        <a href="../#playground">Playground</a>
+        <a href="https://github.com/teesofttech/CronCraft/issues">Issues</a>
+        <a href="https://github.com/teesofttech/CronCraft/blob/master/LICENSE">MIT license</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

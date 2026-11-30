@@ -262,3 +262,19 @@ When a specific month is set (e.g., `"0 9 1 3 *"` — March 1st), the output cur
 ## 📄 License
 
 By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).
+
+## Preview the documentation site
+
+From the repository root, run `python3 -m http.server 8000` and open
+`http://localhost:8000/`. The site uses relative links so it also works under
+the `/CronCraft/` project path on GitHub Pages.
+
+The playground imports `npm/index.js` through a browser adapter. When updating
+the npm package's cRonstrue dependency, update the bundled browser distribution
+and license from that same version.
+
+```sh
+npm ci --prefix npm
+cp npm/node_modules/cronstrue/dist/cronstrue.min.js assets/vendor/cronstrue.min.js
+cp npm/node_modules/cronstrue/LICENSE assets/vendor/cronstrue.LICENSE
+```
