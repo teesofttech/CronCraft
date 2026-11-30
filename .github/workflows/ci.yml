@@ -29,3 +29,23 @@ jobs:
 
     - name: 🧪 Run tests
       run: dotnet test --configuration Release --no-build --no-restore --verbosity normal
+
+    - name: Pack and smoke-test the .NET tool
+      shell: bash
+      run: |
+        tool_test_dir=$(mktemp -d)
+        dotnet pack CronCraft.Tool --configuration Release --no-build --output "$tool_test_dir/packages"
+        cat > "$tool_test_dir/NuGet.Config" <<EOF
+        <configuration>
+          <packageSources>
+            <clear />
+            <add key="local" value="./packages" />
+          </packageSources>
+        </configuration>
+        EOF
+        dotnet tool install CronCraft.Tool --tool-path "$tool_test_dir/bin" --configfile "$tool_test_dir/NuGet.Config"
+        "$tool_test_dir/bin/croncraft" explain "@daily" | grep -Fx "Every day at 12:00 AM"
+        "$tool_test_dir/bin/croncraft" validate "*/15 * * * *"
+        exit_code=0
+        "$tool_test_dir/bin/croncraft" validate "*/61 * * * *" || exit_code=$?
+        test "$exit_code" -eq 1
