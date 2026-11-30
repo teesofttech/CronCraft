@@ -23,6 +23,7 @@ Whether you're building a **web app**, a **CLI tool**, a **Windows Service**, or
 - 🔧 Fully configurable via `CronSettings` object
 - 💉 Optional dependency injection registration with `AddCronCraft`
 - 📦 Lightweight, zero-dependency core logic
+- 🟢 [Node.js package](npm/README.md) for common Unix cron schedules
 
 ---
 
@@ -33,11 +34,6 @@ dotnet add package CronCraft
 ```
 
 ---
-
-### JavaScript and TypeScript
-
-See the [Node.js package guide](npm/README.md) for the supported cron syntax,
-usage examples, and how to try the npm tarball.
 
 ## 🛠️ Usage Example
 
