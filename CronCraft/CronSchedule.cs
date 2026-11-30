@@ -67,40 +67,52 @@ public static class CronSchedule
         SchedulePattern pattern, DateTimeOffset fromUtc, int count, TimeZoneInfo timeZone)
     {
         var offsets = GetOffsets(timeZone);
-        long startUtcTicks = fromUtc.UtcTicks;
-        long startLocalTicks = Math.Max(DateTime.MinValue.Ticks, startUtcTicks + offsets[0].Ticks);
-        long endLocalTicks = Math.Min(DateTime.MaxValue.Ticks, DateTime.MaxValue.Ticks + offsets[^1].Ticks);
         var occurrences = new List<DateTimeOffset>(Math.Min(count, 256));
-        var pending = new PriorityQueue<DateTimeOffset, long>();
+        var streams = new List<IEnumerator<long>>(offsets.Length);
+        var pending = new PriorityQueue<(TimeSpan Offset, IEnumerator<long> Matches), long>();
 
-        foreach (long localTicks in pattern.GetLocalMatches(startLocalTicks, endLocalTicks))
+        // Merge candidate streams in UTC order. Each offset contributes at most one
+        // pending candidate, regardless of how far apart the zone's offsets are.
+        try
         {
             foreach (var offset in offsets)
             {
-                long utcTicks = localTicks - offset.Ticks;
-                if (utcTicks <= startUtcTicks || utcTicks > DateTime.MaxValue.Ticks)
-                    continue;
-
-                // Checking the offset at the candidate instant rejects gaps and preserves both
-                // instants in an overlap, even when the zone's standard offset also changes.
-                var utc = new DateTimeOffset(utcTicks, TimeSpan.Zero);
-                if (timeZone.GetUtcOffset(utc) == offset)
-                    pending.Enqueue(new DateTimeOffset(localTicks, offset), utcTicks);
+                long startLocalTicks = Math.Max(DateTime.MinValue.Ticks, fromUtc.UtcTicks + offset.Ticks + 1);
+                long endLocalTicks = Math.Min(DateTime.MaxValue.Ticks, DateTime.MaxValue.Ticks + offset.Ticks);
+                var matches = pattern.GetLocalMatches(startLocalTicks, endLocalTicks).GetEnumerator();
+                streams.Add(matches);
+                if (matches.MoveNext())
+                    pending.Enqueue((offset, matches), matches.Current - offset.Ticks);
             }
 
-            // A later local time can map to an earlier UTC instant during a clock rollback.
-            // Emit only instants that no remaining local match could precede.
-            long earliestFutureUtc = localTicks - offsets[^1].Ticks;
-            while (pending.TryPeek(out _, out long utcTicks) && utcTicks <= earliestFutureUtc)
+            long checkedUtcTicks = -1;
+            TimeSpan offsetAtInstant = default;
+            while (pending.TryDequeue(out var candidate, out long utcTicks))
             {
-                occurrences.Add(pending.Dequeue());
-                if (occurrences.Count == count)
-                    return occurrences;
+                if (utcTicks != checkedUtcTicks)
+                {
+                    offsetAtInstant = timeZone.GetUtcOffset(new DateTimeOffset(utcTicks, TimeSpan.Zero));
+                    checkedUtcTicks = utcTicks;
+                }
+
+                // The actual offset rejects nonexistent wall times and distinguishes
+                // the two instants that share a wall time during a rollback.
+                if (offsetAtInstant == candidate.Offset)
+                {
+                    occurrences.Add(new DateTimeOffset(candidate.Matches.Current, candidate.Offset));
+                    if (occurrences.Count == count)
+                        break;
+                }
+
+                if (candidate.Matches.MoveNext())
+                    pending.Enqueue(candidate, candidate.Matches.Current - candidate.Offset.Ticks);
             }
         }
-
-        while (occurrences.Count < count && pending.TryDequeue(out var occurrence, out _))
-            occurrences.Add(occurrence);
+        finally
+        {
+            foreach (var stream in streams)
+                stream.Dispose();
+        }
 
         return occurrences;
     }
@@ -208,11 +220,12 @@ public static class CronSchedule
 
         private static bool IsRestrictedDay(string field, bool isQuartz)
         {
-            // In Unix cron a leading '*' also affects how stepped day fields combine.
-            if (!isQuartz && field.StartsWith('*'))
-                return false;
+            if (isQuartz)
+                return !field.Split(',', StringSplitOptions.TrimEntries).Any(part => part is "*" or "?");
 
-            return !field.Split(',', StringSplitOptions.TrimEntries).Any(part => part is "*" or "?");
+            // Unix cron checks the leading character, including for ranges with steps.
+            var value = field.Trim();
+            return !value.StartsWith('*') && value != "?";
         }
 
         private static Func<DateTime, int, bool> BuildDayOfMonthMatcher(string expression, string field)

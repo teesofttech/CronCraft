@@ -187,8 +187,10 @@ var runs = CronSchedule.GetNextOccurrences("0 9 * * MON-FRI", from, 5, timeZone)
   matching instants, with their distinct offsets.
 - Five-field Unix expressions and six- or seven-field Quartz expressions support
   lists, ranges, steps, and named months and weekdays. Unix uses `0` or `7` for
-  Sunday. Quartz uses `1` for Sunday through `7` for Saturday (`0` is also accepted
-  as Sunday). Quartz day modifiers include `L`, `LW`, `nW`, `nL`, and `n#k`.
+  Sunday. Quartz preview uses `1` for Sunday through `7` for Saturday and also
+  accepts `0` as Sunday. `ToHumanReadable` uses legacy zero-based numbering for
+  plain numeric weekdays. Use a name such as `MON` when sharing expressions
+  between the two APIs. Quartz day modifiers include `L`, `LW`, `nW`, `nL`, and `n#k`.
   If the day in `nW` exceeds the month length, the search starts at month end
   and stays within that month. A day field set to `*` or `?` defers to
   the other day field. When both are restricted, either can match. In Unix,

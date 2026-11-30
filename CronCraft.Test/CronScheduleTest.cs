@@ -99,6 +99,18 @@ public sealed class CronScheduleTest
         Assert.IsTrue(next.EqualsExact(Parse("2011-12-31T09:30:00+14:00")));
     }
 
+    [TestMethod]
+    public void GetNextOccurrences_OrdersSecondResolutionMatchesAcrossDateLineChange()
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Pacific/Apia");
+        var from = Parse("2011-12-29T23:59:58-10:00");
+
+        var next = CronSchedule.GetNextOccurrences("* * * * * ?", from, 3, zone);
+
+        AssertOccurrences(next, "2011-12-29T23:59:59-10:00", "2011-12-31T00:00:00+14:00",
+            "2011-12-31T00:00:01+14:00");
+    }
+
     [DataTestMethod]
     [DataRow("  @DAILY  ", "2026-01-01T06:00:00Z", "2026-01-02T00:00:00Z")]
     [DataRow("0-45/15 9-17 * jan,mar mon-fri", "2026-01-01T09:15:00Z", "2026-01-01T09:30:00Z")]
@@ -107,6 +119,9 @@ public sealed class CronScheduleTest
     [DataRow("0 9 1 * MON", "2026-01-01T09:00:00Z", "2026-01-05T09:00:00Z")]
     [DataRow("0 9 1 * MON", "2026-01-26T09:00:00Z", "2026-02-01T09:00:00Z")]
     [DataRow("0 9 */2 * MON", "2026-01-01T00:00:00Z", "2026-01-05T09:00:00Z")]
+    [DataRow("0 9 1,* * MON", "2026-01-01T09:00:00Z", "2026-01-02T09:00:00Z")]
+    [DataRow("0 9 *,1 * MON", "2026-01-01T09:00:00Z", "2026-01-05T09:00:00Z")]
+    [DataRow("0 9 ? * MON", "2026-01-01T09:00:00Z", "2026-01-05T09:00:00Z")]
     [DataRow("0 9 * * 7", "2026-01-01T00:00:00Z", "2026-01-04T09:00:00Z")]
     [DataRow("0 9 ? * 2#1", "2026-01-01T00:00:00Z", "2026-01-05T09:00:00Z")]
     [DataRow("0 9 ? * 6L", "2026-01-01T00:00:00Z", "2026-01-30T09:00:00Z")]
@@ -132,6 +147,49 @@ public sealed class CronScheduleTest
         var next = CronSchedule.GetNextOccurrence(expression, Parse(from));
 
         Assert.IsTrue(next.EqualsExact(Parse(expected)), $"Expected {expected}, got {next:O}.");
+    }
+
+    [DataTestMethod]
+    [DataRow("0 0 9 ? * SUN#1", "0 0 9 ? * 1#1", DayOfWeek.Sunday)]
+    [DataRow("0 0 9 ? * MON#1", "0 0 9 ? * 2#1", DayOfWeek.Monday)]
+    [DataRow("0 0 9 ? * FRIL", "0 0 9 ? * 6L", DayOfWeek.Friday)]
+    [DataRow("0 9 ? * MON#1", "0 9 ? * 2#1", DayOfWeek.Monday)]
+    public void NamedQuartzWeekdayModifiers_AgreeAcrossDescriptionAndPreview(
+        string named, string numeric, DayOfWeek expectedDay)
+    {
+        var settings = new CronSettings { DayNameFormat = "full" };
+        Assert.IsTrue(named.TryValidate(out var error), error?.Message);
+        Assert.AreEqual(numeric.ToHumanReadable(settings), named.ToHumanReadable(settings));
+
+        var from = Parse("2026-01-01T00:00:00Z");
+        var next = CronSchedule.GetNextOccurrence(named, from);
+
+        Assert.AreEqual(expectedDay, next.DayOfWeek);
+        Assert.AreEqual(CronSchedule.GetNextOccurrence(numeric, from), next);
+    }
+
+    [DataTestMethod]
+    [DataRow(", 9 * * *", "minute", ",")]
+    [DataRow("0,,30 9 * * *", "minute", "0,,30")]
+    [DataRow("0, 9 * * *", "minute", "0,")]
+    [DataRow(",30 9 * * *", "minute", ",30")]
+    [DataRow("0,\t,30 9 * * *", "minute", "0,\t,30")]
+    [DataRow("0 9 * JAN1 *", "month", "JAN1")]
+    [DataRow("0 9 * 1JAN *", "month", "1JAN")]
+    [DataRow("0 9 * JAN/MAR *", "month", "1/MAR")]
+    [DataRow("0 9 * * SUN1", "day-of-week", "SUN1")]
+    public void MalformedFieldTokens_AreRejectedByDescriptionAndPreview(string expression, string field, string value)
+    {
+        Assert.IsFalse(expression.TryValidate(out var error));
+        Assert.IsNotNull(error);
+        Assert.AreEqual(CronValidationErrorCodes.InvalidFieldValue, error.Code);
+        Assert.AreEqual(field, error.Field);
+        Assert.AreEqual(value, error.Value);
+
+        var ex = Assert.ThrowsException<InvalidCronExpressionException>(
+            () => CronSchedule.GetNextOccurrence(expression, Parse("2026-01-01T00:00:00Z")));
+
+        Assert.AreEqual(error, ex.ValidationError);
     }
 
     [TestMethod]

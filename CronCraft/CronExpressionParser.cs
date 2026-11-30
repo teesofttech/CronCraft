@@ -20,7 +20,7 @@ internal static class CronExpressionParser
     }
 
     private static readonly Regex NamedValuePattern = new(
-        "[A-Za-z]+",
+        @"(?<=^|[,-])\s*[A-Za-z]+\s*(?=$|[,/#-])",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly IReadOnlyDictionary<string, string> NamedWeekdays =
@@ -95,10 +95,10 @@ internal static class CronExpressionParser
     internal static ParsedCronFields ParseFields(string cron, bool useQuartzWeekdayNumbers = false)
     {
         var fields = ReadFields(cron);
-        // The description API retains its existing weekday numbering. Quartz occurrences use
-        // 1-based weekdays, including special weekday expressions accepted without seconds.
-        bool quartzWeekdays = useQuartzWeekdayNumbers &&
-            (fields.IsQuartz || fields.DayOfWeek.Contains('#') || fields.DayOfWeek.EndsWith('L'));
+        // The special weekday modifiers use Quartz numbering in both APIs.
+        // Ordinary description fields keep their legacy zero-based numbering.
+        bool quartzWeekdays = fields.DayOfWeek.Contains('#') || fields.DayOfWeek.EndsWith('L') ||
+            (useQuartzWeekdayNumbers && fields.IsQuartz);
         fields = fields with
         {
             Month = NormalizeNamedValues(fields.Month, NamedMonths),
@@ -220,9 +220,6 @@ internal static class CronExpressionParser
     {
         var values = new SortedSet<int>();
         ValidateField(cron, expression, fieldName, minimum, maximum, allowQuestionMark, values, wildcardMinimum);
-        if (values.Count == 0)
-            ThrowInvalidField(cron, fieldName, expression);
-
         return values.ToArray();
     }
 
@@ -236,7 +233,7 @@ internal static class CronExpressionParser
         SortedSet<int>? values = null,
         int? wildcardMinimum = null)
     {
-        foreach (var item in expression.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var item in expression.Split(',', StringSplitOptions.TrimEntries))
         {
             if (item == "*" || allowQuestionMark && item == "?")
             {
@@ -282,9 +279,6 @@ internal static class CronExpressionParser
 
             ThrowInvalidField(cron, fieldName, expression);
         }
-
-        if (string.IsNullOrWhiteSpace(expression))
-            ThrowInvalidField(cron, fieldName, expression);
 
         void AddRange(int start, int end, int step)
         {
@@ -335,6 +329,6 @@ internal static class CronExpressionParser
     {
         return NamedValuePattern.Replace(
             expression,
-            match => names.TryGetValue(match.Value, out var value) ? value : match.Value);
+            match => names.TryGetValue(match.Value.Trim(), out var value) ? value : match.Value);
     }
 }
