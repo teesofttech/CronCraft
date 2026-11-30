@@ -4,14 +4,28 @@ namespace CronCraft.Providers;
 
 internal static class BuiltInLocalization
 {
+    internal static IFormatProvider GetClockFormat(string language) => language switch
+    {
+        "ko" => KoreanLocalizationProvider.ClockFormat,
+        "tr" => TurkishLocalizationProvider.ClockFormat,
+        _ => System.Globalization.CultureInfo.InvariantCulture
+    };
+
     internal static ICronLocalizationProvider? Resolve(CronSettings settings)
     {
         var custom = settings.GetMatchingLocalizationProvider();
-        if (!string.Equals(settings.Language, "ko", StringComparison.OrdinalIgnoreCase))
-            return custom;
-
-        var korean = KoreanLocalizationProvider.Instance;
-        return custom is null ? korean : new Overlay(custom, korean);
+        ICronLocalizationProvider? builtIn = settings.Language?.ToLowerInvariant() switch
+        {
+            "ko" => KoreanLocalizationProvider.Instance,
+            "tr" => TurkishLocalizationProvider.Instance,
+            _ => null
+        };
+        return (custom, builtIn) switch
+        {
+            (null, _) => builtIn,
+            (_, null) => custom,
+            _ => new Overlay(custom, builtIn)
+        };
     }
 
     private sealed class Overlay(ICronLocalizationProvider primary, ICronLocalizationProvider fallback)

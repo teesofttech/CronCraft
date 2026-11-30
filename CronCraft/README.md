@@ -265,6 +265,7 @@ cron expressions keep their existing behavior.
 - Simplified Chinese (`zh`)
 - Japanese (`ja`)
 - Korean (`ko`)
+- Turkish (`tr`)
 - Easily extendable via custom mappings
 
 Localized descriptions use language-specific ordinals, conjunctions, ranges,
@@ -286,6 +287,16 @@ string description = "0 9 * * MON-FRI".ToHumanReadable(korean);
 
 Korean output uses a 24-hour clock (`HH:mm`) and numeric month names such as
 `3월`. Both `short` and `single` use one-character weekday names such as `월`.
+
+```csharp
+var turkish = new CronSettings { Language = "tr", DayNameFormat = "full" };
+
+string description = "0 9 * * MON-FRI".ToHumanReadable(turkish);
+// Pazartesi ile Cuma arasında her gün saat 09:00'da
+```
+
+Turkish output defaults to a 24-hour clock (`HH:mm`), uses Turkish month names
+such as `Nisan`, and applies vowel harmony to suffixes on clock values.
 
 ---
 
