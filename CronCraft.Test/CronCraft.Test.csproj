@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CronCraft\CronCraft.csproj" />
+    <ProjectReference Include="..\CronCraft.Tool\CronCraft.Tool.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>croncraft</ToolCommandName>
+    <PackageId>CronCraft.Tool</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Teesofttech</Authors>
+    <Description>Explain and validate cron schedules from the terminal.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/teesofttech/CronCraft</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../CronCraft/CronCraft.csproj" />
+    <InternalsVisibleTo Include="CronCraft.Test" />
+    <None Include="README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>
