@@ -5,6 +5,8 @@
 
 ---
 
+[Documentation](https://teesofttech.github.io/CronCraft/docs/) · [Cron playground](https://teesofttech.github.io/CronCraft/#playground)
+
 ## 🤔 Why CronCraft?
 
 CronCraft is designed for **clarity, speed, and minimal setup**.
