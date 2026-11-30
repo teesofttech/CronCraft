@@ -37,9 +37,9 @@ dotnet add package CronCraft
 
 ### Terminal tool
 
-Run `croncraft explain "0 9 * * MON-FRI"` or `croncraft validate "*/15 * * * *"`
-from your terminal. See the [tool guide](CronCraft.Tool/README.md) for install
-instructions, options, and JSON output.
+Run `croncraft next "0 9 * * MON-FRI" --count 5` to preview upcoming runs.
+See the [tool guide](CronCraft.Tool/README.md) for installation, the `explain`
+and `validate` commands, and JSON output.
 
 ## 🛠️ Usage Example
 
