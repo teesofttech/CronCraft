@@ -1,0 +1,21 @@
+{
+  "name": "@teesofttech/croncraft",
+  "version": "0.1.0",
+  "description": "Explain and validate five-field Unix cron schedules in Node.js.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/teesofttech/CronCraft.git",
+    "directory": "npm"
+  },
+  "type": "module",
+  "exports": {
+    "types": "./index.d.ts",
+    "default": "./index.js"
+  },
+  "types": "./index.d.ts",
+  "files": ["index.js", "index.d.ts"],
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "cronstrue": "3.51.0" }
+}

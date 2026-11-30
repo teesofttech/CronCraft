@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+    <None Include="../test-fixtures/unix-cron.json" Link="unix-cron.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

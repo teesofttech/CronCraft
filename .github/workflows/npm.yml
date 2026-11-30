@@ -1,0 +1,40 @@
+name: npm package
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  npm-test-and-pack:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: npm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: npm/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Install and check the packed package
+        shell: bash
+        run: |
+          pack_dir=$(mktemp -d)
+          npm pack --ignore-scripts --pack-destination "$pack_dir"
+          cd "$pack_dir"
+          npm install --ignore-scripts ./teesofttech-croncraft-*.tgz
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { tryExplain, validate } from "@teesofttech/croncraft";
+
+          assert.deepEqual(tryExplain("*/5 * * * *"), { ok: true, description: "Every 5 minutes" });
+          assert.equal(validate("*/61 * * * *").error.code, "invalid_field_value");
+          NODE

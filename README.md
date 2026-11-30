@@ -23,6 +23,7 @@ Whether you're building a **web app**, a **CLI tool**, a **Windows Service**, or
 - 🔧 Fully configurable via `CronSettings` object
 - 💉 Optional dependency injection registration with `AddCronCraft`
 - 📦 Lightweight, zero-dependency core logic
+- 🟢 [Node.js package](npm/README.md) for common Unix cron schedules
 
 ---
 
