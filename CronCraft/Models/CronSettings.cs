@@ -15,6 +15,7 @@ namespace CronCraft.Models
         /// Additional language codes can be supplied by a <see cref="LocalizationProvider"/>.
         /// Default is "en".
         /// </summary>
+        /// <remarks>Use <c>hi</c> for built-in Hindi output.</remarks>
         public string Language { get; set; } = "en";
 
         /// <summary>
