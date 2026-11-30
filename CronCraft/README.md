@@ -158,6 +158,27 @@ Stable error codes are available through `CronValidationErrorCodes`:
 
 ---
 
+## English schedules to cron
+
+`EnglishCronParser.TryParse` converts common English schedules into five-field
+Unix cron. Matching is case-insensitive and allows extra whitespace between words.
+
+```csharp
+using CronCraft;
+
+if (EnglishCronParser.TryParse("weekdays at 18:00", out var cron, out var error))
+    Console.WriteLine(cron); // 0 18 * * 1-5
+else
+    Console.WriteLine(error.Message);
+```
+
+Supported phrases include `every 15 minutes`, `every 6 hours`,
+`daily at 9:30 AM`, `every day at 07:00`, `weekends at 18:00`,
+and `every Monday at 9am`. Use a 24-hour time with minutes or a time
+with AM/PM. Minute intervals must divide into 60 and hour intervals into 24.
+Unsupported phrases, ambiguous times such as `daily at 9`, and timezone
+suffixes return a structured validation error.
+
 ## 🔧 Supported Day Name Formats
 
 - `full`: e.g. "Sunday"
