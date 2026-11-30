@@ -6,6 +6,7 @@ internal static class BuiltInLocalization
 {
     internal static IFormatProvider GetClockFormat(string language) => language switch
     {
+        "ar" => ArabicLocalizationProvider.ClockFormat,
         "ko" => KoreanLocalizationProvider.ClockFormat,
         "tr" => TurkishLocalizationProvider.ClockFormat,
         "hi" => HindiLocalizationProvider.ClockFormat,
@@ -17,6 +18,7 @@ internal static class BuiltInLocalization
         var custom = settings.GetMatchingLocalizationProvider();
         ICronLocalizationProvider? builtIn = settings.Language?.ToLowerInvariant() switch
         {
+            "ar" => ArabicLocalizationProvider.Instance,
             "ko" => KoreanLocalizationProvider.Instance,
             "tr" => TurkishLocalizationProvider.Instance,
             "hi" => HindiLocalizationProvider.Instance,
