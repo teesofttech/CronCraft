@@ -137,4 +137,19 @@ public enum CronPhrase
 
     /// <summary>English template: Every {0} years starting in {1}.</summary>
     EveryXYearsStartingIn = 44,
+
+    /// <summary>Combines schedule description {0} with localized year constraint {1}.</summary>
+    ScheduleWithYearConstraint = 45,
+
+    /// <summary>Formats a single year value {0} before it is included in a range or list.</summary>
+    YearValue = 46,
+
+    /// <summary>Formats a single second value {0} before it is included in a range or list.</summary>
+    SecondValue = 47,
+
+    /// <summary>Formats a weekday field value {0} without a matching weekday display name.</summary>
+    DayFieldValue = 48,
+
+    /// <summary>Fallback label for an empty list of weekday names.</summary>
+    Days = 49,
 }

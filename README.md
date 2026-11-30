@@ -271,6 +271,7 @@ cron expressions keep their existing behavior.
 - Dutch (`nl`)
 - Simplified Chinese (`zh`)
 - Japanese (`ja`)
+- Korean (`ko`)
 - Easily extendable via custom mappings
 
 Localized descriptions use language-specific ordinals, conjunctions, ranges,
@@ -282,6 +283,16 @@ var french = new CronSettings { Language = "fr", DayNameFormat = "short" };
 string description = "0 9 * * 1,3,5".ToHumanReadable(french);
 // Chaque lun, mer et ven à 09:00 AM
 ```
+
+```csharp
+var korean = new CronSettings { Language = "ko", DayNameFormat = "full" };
+
+string description = "0 9 * * MON-FRI".ToHumanReadable(korean);
+// 매주 월요일부터 금요일까지 09:00에
+```
+
+Korean output uses a 24-hour clock (`HH:mm`) and numeric month names such as
+`3월`. Both `short` and `single` use one-character weekday names such as `월`.
 
 ---
 

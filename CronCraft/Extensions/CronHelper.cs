@@ -18,7 +18,17 @@ public static class CronHelper
         {
             string? template = Provider?.GetPhrase(phrase, Array.AsReadOnly(args));
             if (template is null)
-                return string.Format(Templates[phrase], args);
+            {
+                var fallback = phrase switch
+                {
+                    ScheduleWithYearConstraint => "{0} {1}",
+                    YearValue or SecondValue => "{0}",
+                    DayFieldValue => "Day {0}",
+                    Days => "days",
+                    _ => Templates[phrase]
+                };
+                return string.Format(fallback, args);
+            }
 
             try
             {
@@ -128,7 +138,7 @@ public static class CronHelper
             _ => (EnglishPhrases, "hh:mm tt")
         };
         var localization = new ScheduleLocalization(
-            language, templates, defaultTimeFormat, settings.GetMatchingLocalizationProvider());
+            language, templates, defaultTimeFormat, BuiltInLocalization.Resolve(settings));
         return BuildHumanReadable(cronExpression, settings, timeZone, localization);
     }
 
@@ -821,7 +831,7 @@ public static class CronHelper
         // Quartz day-of-week is 1-based (1=Sun…7=Sat); daysMap is 0-based (0=Sun…6=Sat)
         if (dayOfWeek.Contains('#'))
         {
-            var (occurrence, dayName) = DescribeNthWeekday(dayOfWeek, daysMap, grammar);
+            var (occurrence, dayName) = DescribeNthWeekday(dayOfWeek, daysMap, grammar, localization);
             return Complete($"{localization.Phrase(NthWeekdayOfMonth, occurrence, dayName)} {localization.Phrase(AtTime, time)}");
         }
 
@@ -830,7 +840,7 @@ public static class CronHelper
         {
             var quartzDay = int.TryParse(dayOfWeek.TrimEnd('L'), out var qd) ? qd : -1;
             var standardDay = (quartzDay - 1).ToString();
-            var dayName = daysMap.TryGetValue(standardDay, out var n) ? n : $"Day {standardDay}";
+            var dayName = GetDayName(standardDay, daysMap, localization);
             return Complete($"{localization.Phrase(LastDayOfWeekInMonth, dayName)} {localization.Phrase(AtTime, time)}");
         }
 
@@ -863,7 +873,7 @@ public static class CronHelper
         {
             if (dayOfWeek != "*" && dayOfWeek != "?")
             {
-                var days = JoinDays(dayOfWeek, daysMap, grammar);
+                var days = JoinDays(dayOfWeek, daysMap, grammar, localization);
                 return Complete(isTimeList
                     ? localization.Phrase(AtTimesOnDays, timePattern, days)
                     : localization.Phrase(TimePatternOnDays, timePattern, days));
@@ -899,12 +909,12 @@ public static class CronHelper
             if (interval == "1")
             {
                 return Complete(hasDayConstraint
-                    ? localization.Phrase(EveryHourOn, JoinDays(dayOfWeek, daysMap, grammar))
+                    ? localization.Phrase(EveryHourOn, JoinDays(dayOfWeek, daysMap, grammar, localization))
                     : localization.Phrase(EveryHour));
             }
 
             return Complete(hasDayConstraint
-                ? localization.Phrase(EveryXHoursOn, interval, JoinDays(dayOfWeek, daysMap, grammar))
+                ? localization.Phrase(EveryXHoursOn, interval, JoinDays(dayOfWeek, daysMap, grammar, localization))
                 : localization.Phrase(EveryXHours, interval));
         }
 
@@ -931,16 +941,16 @@ public static class CronHelper
         if (dayOfWeek != "*" && dayOfMonth == "*")
         {
             if (TryGetMonthName(month, localization, out var monthName))
-                return Complete($"{localization.Phrase(EveryDayOfWeekInMonth, JoinDays(dayOfWeek, daysMap, grammar), monthName)} {localization.Phrase(AtTime, time)}");
+                return Complete($"{localization.Phrase(EveryDayOfWeekInMonth, JoinDays(dayOfWeek, daysMap, grammar, localization), monthName)} {localization.Phrase(AtTime, time)}");
 
             if (TryDescribeMonths(month, localization, grammar, out var months))
-                return Complete($"{localization.Phrase(EveryDayOfWeekInMonth, JoinDays(dayOfWeek, daysMap, grammar), months)} {localization.Phrase(AtTime, time)}");
+                return Complete($"{localization.Phrase(EveryDayOfWeekInMonth, JoinDays(dayOfWeek, daysMap, grammar, localization), months)} {localization.Phrase(AtTime, time)}");
 
             var dayPhrase = localization.Phrase(
                 dayOfWeek.Contains('-') && !dayOfWeek.Contains(',')
                     ? EveryDayOfWeekRange
                     : EveryDayOfWeek,
-                JoinDays(dayOfWeek, daysMap, grammar));
+                JoinDays(dayOfWeek, daysMap, grammar, localization));
             return Complete($"{dayPhrase} {localization.Phrase(AtTime, time)}");
         }
 
@@ -973,7 +983,7 @@ public static class CronHelper
 
         if (dayOfMonth != "*" && dayOfWeek != "*")
             return Complete(
-                localization.Phrase(OnDayAndWeek, DescribeOrdinals(dayOfMonth, grammar), JoinDays(dayOfWeek, daysMap, grammar))
+                localization.Phrase(OnDayAndWeek, DescribeOrdinals(dayOfMonth, grammar), JoinDays(dayOfWeek, daysMap, grammar, localization))
                 + " " + localization.Phrase(AtTime, time));
 
         return Complete(cron);
@@ -984,12 +994,13 @@ public static class CronHelper
     private static (string Occurrence, string DayName) DescribeNthWeekday(
         string dayOfWeek,
         IReadOnlyDictionary<string, string> daysMap,
-        LocalizationGrammar grammar)
+        LocalizationGrammar grammar,
+        ScheduleLocalization localization)
     {
         var hashParts = dayOfWeek.Split('#');
         // Quartz uses 1-based day-of-week; daysMap is 0-based
         var standardDay = int.TryParse(hashParts[0], out var qd) ? (qd - 1).ToString() : hashParts[0];
-        var dayName = daysMap.TryGetValue(standardDay, out var n) ? n : $"Day {standardDay}";
+        var dayName = GetDayName(standardDay, daysMap, localization);
         return (grammar.FormatOccurrence(hashParts[1]), dayName);
     }
 
@@ -1079,13 +1090,10 @@ public static class CronHelper
                     : $"{description} {localization.Phrase(AtSecond, fixedSecond)}";
         }
 
-        if (everyMinute)
-        {
-            var values = DescribeNumericValues(second, grammar);
-            return localization.Phrase(AtSecondsOfEveryMinute, values);
-        }
-
-        return $"{description} {localization.Phrase(AtSeconds, DescribeNumericValues(second, grammar))}";
+        var values = DescribeNumericValues(second, SecondValue, grammar, localization);
+        return everyMinute
+            ? localization.Phrase(AtSecondsOfEveryMinute, values)
+            : $"{description} {localization.Phrase(AtSeconds, values)}";
     }
 
     private static string ApplyYearConstraint(
@@ -1098,19 +1106,19 @@ public static class CronHelper
             return description;
 
         var stepParts = year.Split('/');
-        if (stepParts.Length == 2)
-        {
-            return stepParts[0] == "*"
-                ? $"{description} {localization.Phrase(EveryXYears, stepParts[1])}"
-                : $"{description} {localization.Phrase(EveryXYearsStartingIn, stepParts[1], stepParts[0])}";
-        }
-
-        return $"{description} {localization.Phrase(InYears, DescribeNumericValues(year, grammar))}";
+        var constraint = stepParts.Length == 2
+            ? stepParts[0] == "*"
+                ? localization.Phrase(EveryXYears, stepParts[1])
+                : localization.Phrase(EveryXYearsStartingIn, stepParts[1], stepParts[0])
+            : localization.Phrase(InYears, DescribeNumericValues(year, YearValue, grammar, localization));
+        return localization.Phrase(ScheduleWithYearConstraint, description, constraint);
     }
 
     private static string DescribeNumericValues(
         string expression,
-        LocalizationGrammar grammar)
+        CronPhrase valuePhrase,
+        LocalizationGrammar grammar,
+        ScheduleLocalization localization)
     {
         var descriptions = expression
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -1118,8 +1126,10 @@ public static class CronHelper
             {
                 var range = part.Split('-', StringSplitOptions.TrimEntries);
                 return range.Length == 2
-                    ? grammar.FormatRange(range[0], range[1])
-                    : part;
+                    ? grammar.FormatRange(
+                        localization.Phrase(valuePhrase, range[0]),
+                        localization.Phrase(valuePhrase, range[1]))
+                    : localization.Phrase(valuePhrase, part);
             })
             .ToList();
 
@@ -1319,7 +1329,10 @@ public static class CronHelper
 
         try
         {
-            return localTime.ToString(format, System.Globalization.CultureInfo.InvariantCulture);
+            var formatProvider = localization.Language == "ko"
+                ? (IFormatProvider)KoreanLocalizationProvider.ClockFormat
+                : System.Globalization.CultureInfo.InvariantCulture;
+            return localTime.ToString(format, formatProvider);
         }
         catch (FormatException ex) when (providerFormat is not null)
         {
@@ -1569,35 +1582,38 @@ public static class CronHelper
     private static string JoinDays(
         string dayOfWeek,
         IReadOnlyDictionary<string, string> daysMap,
-        LocalizationGrammar grammar)
+        LocalizationGrammar grammar,
+        ScheduleLocalization localization)
     {
         var days = dayOfWeek
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(part => DescribeDayPart(part, daysMap, grammar))
+            .Select(part => DescribeDayPart(part, daysMap, grammar, localization))
             .Distinct()
             .ToList();
 
-        return grammar.Join(days, "days");
+        return days.Count == 0 ? localization.Phrase(Days) : grammar.Join(days);
     }
 
     private static string DescribeDayPart(
         string part,
         IReadOnlyDictionary<string, string> daysMap,
-        LocalizationGrammar grammar)
+        LocalizationGrammar grammar,
+        ScheduleLocalization localization)
     {
         var bounds = part.Split('-', StringSplitOptions.TrimEntries);
         if (bounds.Length == 2)
         {
             return grammar.FormatRange(
-                GetDayName(bounds[0], daysMap),
-                GetDayName(bounds[1], daysMap));
+                GetDayName(bounds[0], daysMap, localization),
+                GetDayName(bounds[1], daysMap, localization));
         }
 
-        return GetDayName(part, daysMap);
+        return GetDayName(part, daysMap, localization);
     }
 
-    private static string GetDayName(string day, IReadOnlyDictionary<string, string> daysMap) =>
-        daysMap.TryGetValue(day, out var name) ? name : $"Day {day}";
+    private static string GetDayName(
+        string day, IReadOnlyDictionary<string, string> daysMap, ScheduleLocalization localization) =>
+        daysMap.TryGetValue(day, out var name) ? name : localization.Phrase(DayFieldValue, day);
 
     private static IEnumerable<string> ExpandDayValues(string expression)
     {
