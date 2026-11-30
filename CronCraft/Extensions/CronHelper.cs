@@ -1329,10 +1329,7 @@ public static class CronHelper
 
         try
         {
-            var formatProvider = localization.Language == "ko"
-                ? (IFormatProvider)KoreanLocalizationProvider.ClockFormat
-                : System.Globalization.CultureInfo.InvariantCulture;
-            return localTime.ToString(format, formatProvider);
+            return localTime.ToString(format, BuiltInLocalization.GetClockFormat(localization.Language));
         }
         catch (FormatException ex) when (providerFormat is not null)
         {
