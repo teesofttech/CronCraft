@@ -275,6 +275,7 @@ cron expressions keep their existing behavior.
 - Korean (`ko`)
 - Turkish (`tr`)
 - Arabic (`ar`)
+- Russian (`ru`)
 - Easily extendable via custom mappings
 
 Localized descriptions use language-specific ordinals, conjunctions, ranges,
@@ -331,6 +332,17 @@ Arabic uses Modern Standard Arabic, Gregorian month names, Western digits
 an element with `lang="ar" dir="rtl"`. Display raw cron expressions in a
 separate left-to-right element. CronCraft returns text in logical order and
 does not insert hidden direction controls.
+
+```csharp
+var russian = new CronSettings { Language = "ru", DayNameFormat = "full" };
+
+string description = "0 9 * * MON-FRI".ToHumanReadable(russian);
+// Ежедневно с понедельника по пятницу в 09:00
+```
+
+Russian defaults to a 24-hour clock (`HH:mm`). Full weekday names and month names
+are inflected in descriptions. The single-letter weekday labels are distinct,
+for example `П` for Monday and `Я` for Friday.
 
 ---
 
