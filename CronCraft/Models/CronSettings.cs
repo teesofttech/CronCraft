@@ -1,4 +1,6 @@
-﻿namespace CronCraft.Models
+﻿using CronCraft.Providers;
+
+namespace CronCraft.Models
 {
     /// <summary>
     /// Configuration options for CronCraft expression parsing and formatting.
@@ -9,10 +11,25 @@
 
         /// <summary>
         /// Language used for output formatting.
-        /// Supported values: "en", "es", "fr", "de", "pt", "it", "nl", "zh", and "ja".
+        /// Built-in values: "en", "es", "fr", "de", "pt", "it", "nl", "zh", and "ja".
+        /// Additional language codes can be supplied by a <see cref="LocalizationProvider"/>.
         /// Default is "en".
         /// </summary>
         public string Language { get; set; } = "en";
+
+        /// <summary>
+        /// Optional provider for <see cref="Language"/>. A matching explicit provider takes precedence
+        /// over dependency injection registrations.
+        /// </summary>
+        public ICronLocalizationProvider? LocalizationProvider { get; set; }
+
+        internal ICronLocalizationProvider? GetMatchingLocalizationProvider()
+        {
+            var provider = LocalizationProvider;
+            return provider is not null && string.Equals(Language, provider.Language, StringComparison.OrdinalIgnoreCase)
+                ? provider
+                : null;
+        }
 
         /// <summary>
         /// Format used for day names in output.

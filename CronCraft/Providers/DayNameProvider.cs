@@ -108,7 +108,14 @@ public static class DayNameProvider
     private static readonly Dictionary<string, string> SingleJapanese =
         CreateDayMap("日", "月", "火", "水", "木", "金", "土");
 
-    public static Dictionary<string, string> GetDayMap(CronSettings settings)
+    /// <summary>Returns a copy of the weekday names for the supplied settings.</summary>
+    /// <param name="settings">The language, format, and optional custom weekday names.</param>
+    /// <returns>A fresh dictionary keyed by cron weekday number, with both 0 and 7 for Sunday.</returns>
+    public static Dictionary<string, string> GetDayMap(CronSettings settings) =>
+        new(ResolveDayMap(settings, settings.GetMatchingLocalizationProvider()));
+
+    internal static IReadOnlyDictionary<string, string> ResolveDayMap(
+        CronSettings settings, ICronLocalizationProvider? provider)
     {
         var format = settings.DayNameFormat?.ToLowerInvariant() ?? "short";
         var language = settings.Language?.ToLowerInvariant() ?? "en";
@@ -121,10 +128,33 @@ public static class DayNameProvider
             {
                 throw new ArgumentException($"CustomDayMappings is missing keys: {string.Join(", ", missing)}");
             }
-            return settings.CustomDayMappings!;
+            return settings.CustomDayMappings;
         }
 
-        return (format, language) switch
+        if (provider is null)
+            return GetBuiltInDayMap(format, language);
+
+        var providerFormat = format switch
+        {
+            "full" => CronDayNameFormat.Full,
+            "single" => CronDayNameFormat.Single,
+            _ => CronDayNameFormat.Short
+        };
+        var builtIn = GetBuiltInDayMap(
+            providerFormat == CronDayNameFormat.Short ? "short" : format, language);
+        var localized = new Dictionary<string, string>(builtIn);
+        for (int i = 0; i < 7; i++)
+        {
+            if (provider.GetDayName((DayOfWeek)i, providerFormat) is { } name)
+                localized[i.ToString(System.Globalization.CultureInfo.InvariantCulture)] = name;
+        }
+
+        localized["7"] = localized["0"];
+        return localized;
+    }
+
+    private static Dictionary<string, string> GetBuiltInDayMap(string format, string language) =>
+        (format, language) switch
         {
             ("single", "es") => SingleSpanish,
             ("single", "fr") => SingleFrench,
@@ -154,6 +184,5 @@ public static class DayNameProvider
             ("single", _) => SingleEnglish,
             _ => ShortEnglish
         };
-    }
 
 }

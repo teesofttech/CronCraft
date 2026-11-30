@@ -71,6 +71,7 @@ internal sealed class LocalizationGrammar
 
     private readonly Func<int, string> _ordinalFormatter;
     private readonly Func<int, string> _occurrenceFormatter;
+    private readonly ICronLocalizationProvider? _provider;
 
     private LocalizationGrammar(
         string conjunctionSeparator,
@@ -78,7 +79,8 @@ internal sealed class LocalizationGrammar
         string rangeFormat,
         string ordinalRangeFormat,
         Func<int, string> ordinalFormatter,
-        Func<int, string> occurrenceFormatter)
+        Func<int, string> occurrenceFormatter,
+        ICronLocalizationProvider? provider = null)
     {
         ConjunctionSeparator = conjunctionSeparator;
         ListSeparator = listSeparator;
@@ -86,6 +88,7 @@ internal sealed class LocalizationGrammar
         OrdinalRangeFormat = ordinalRangeFormat;
         _ordinalFormatter = ordinalFormatter;
         _occurrenceFormatter = occurrenceFormatter;
+        _provider = provider;
     }
 
     private string ConjunctionSeparator { get; }
@@ -96,9 +99,9 @@ internal sealed class LocalizationGrammar
 
     private string OrdinalRangeFormat { get; }
 
-    public static LocalizationGrammar ForLanguage(string? language)
+    public static LocalizationGrammar ForLanguage(string language, ICronLocalizationProvider? provider)
     {
-        return language?.ToLowerInvariant() switch
+        var builtIn = language switch
         {
             "es" => Spanish,
             "fr" => French,
@@ -110,25 +113,43 @@ internal sealed class LocalizationGrammar
             "ja" => Japanese,
             _ => English
         };
+
+        return provider is null
+            ? builtIn
+            : new LocalizationGrammar(
+                builtIn.ConjunctionSeparator, builtIn.ListSeparator,
+                builtIn.RangeFormat, builtIn.OrdinalRangeFormat,
+                builtIn._ordinalFormatter, builtIn._occurrenceFormatter, provider);
     }
 
     public string FormatOrdinal(string value)
     {
         var number = value.Contains('/') ? value.Split('/')[0] : value;
-        return int.TryParse(number, out var parsed) ? _ordinalFormatter(parsed) : value;
+        return int.TryParse(number, out var parsed)
+            ? _provider?.FormatOrdinal(parsed) ?? _ordinalFormatter(parsed)
+            : value;
     }
 
     public string FormatRange(string start, string end) =>
-        string.Format(RangeFormat, start, end);
+        _provider?.FormatRange(start, end) ?? string.Format(RangeFormat, start, end);
 
-    public string FormatOrdinalRange(string start, string end) =>
-        string.Format(OrdinalRangeFormat, FormatOrdinal(start), FormatOrdinal(end));
+    public string FormatOrdinalRange(string start, string end)
+    {
+        var first = FormatOrdinal(start);
+        var last = FormatOrdinal(end);
+        return _provider?.FormatOrdinalRange(first, last) ?? string.Format(OrdinalRangeFormat, first, last);
+    }
 
     public string FormatOccurrence(string value) =>
-        int.TryParse(value, out var occurrence) ? _occurrenceFormatter(occurrence) : value;
+        int.TryParse(value, out var occurrence)
+            ? _provider?.FormatOccurrence(occurrence) ?? _occurrenceFormatter(occurrence)
+            : value;
 
     public string Join(IReadOnlyList<string> descriptions, string fallback = "")
     {
+        if (descriptions.Count > 1 && _provider?.FormatList(descriptions) is { } localized)
+            return localized;
+
         return descriptions.Count switch
         {
             > 2 => string.Join(ListSeparator, descriptions.Take(descriptions.Count - 1))
