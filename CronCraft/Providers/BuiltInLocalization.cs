@@ -9,6 +9,7 @@ internal static class BuiltInLocalization
         "ar" => ArabicLocalizationProvider.ClockFormat,
         "ko" => KoreanLocalizationProvider.ClockFormat,
         "tr" => TurkishLocalizationProvider.ClockFormat,
+        "hi" => HindiLocalizationProvider.ClockFormat,
         _ => System.Globalization.CultureInfo.InvariantCulture
     };
 
@@ -20,6 +21,7 @@ internal static class BuiltInLocalization
             "ar" => ArabicLocalizationProvider.Instance,
             "ko" => KoreanLocalizationProvider.Instance,
             "tr" => TurkishLocalizationProvider.Instance,
+            "hi" => HindiLocalizationProvider.Instance,
             _ => null
         };
         return (custom, builtIn) switch

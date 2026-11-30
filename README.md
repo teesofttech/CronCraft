@@ -271,6 +271,7 @@ cron expressions keep their existing behavior.
 - Dutch (`nl`)
 - Simplified Chinese (`zh`)
 - Japanese (`ja`)
+- Hindi (`hi`)
 - Korean (`ko`)
 - Turkish (`tr`)
 - Arabic (`ar`)
@@ -285,6 +286,18 @@ var french = new CronSettings { Language = "fr", DayNameFormat = "short" };
 string description = "0 9 * * 1,3,5".ToHumanReadable(french);
 // Chaque lun, mer et ven à 09:00 AM
 ```
+
+```csharp
+var hindi = new CronSettings { Language = "hi", DayNameFormat = "full" };
+
+string description = "0 9 * * MON-FRI".ToHumanReadable(hindi);
+// सोमवार से शुक्रवार तक हर दिन 09:00 बजे
+```
+
+Hindi descriptions use Devanagari text, Western digits (`0–9`), and a 24-hour clock
+(`HH:mm`) by default. Technical loanwords such as `सेकंड` (second) and `सिस्टम`
+(system) are written in Devanagari. Use standard timezone identifiers such as
+`Asia/Kolkata` with `TimeZone`.
 
 ```csharp
 var korean = new CronSettings { Language = "ko", DayNameFormat = "full" };
