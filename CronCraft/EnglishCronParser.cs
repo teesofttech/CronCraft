@@ -125,7 +125,7 @@ public static partial class EnglishCronParser
     private static partial Regex IntervalPattern();
 
     [GeneratedRegex(@"\A(?:every\s+)?(?<day>daily|day|weekdays|weekends|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s+at\s+(?<time>.+)\z",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline)]
     private static partial Regex FixedSchedulePattern();
 
     [GeneratedRegex(@"\A(?<hour>[0-9]{1,2})(?::(?<minute>[0-9]{2}))?(?:\s*(?<period>am|pm))?\z",

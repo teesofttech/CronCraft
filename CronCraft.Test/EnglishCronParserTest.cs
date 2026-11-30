@@ -13,6 +13,7 @@ public sealed class EnglishCronParserTest
     [DataRow("every 6 hours", "0 */6 * * *")]
     [DataRow("every 24 hours", "0 0 * * *")]
     [DataRow("daily at 9:30 AM", "30 9 * * *")]
+    [DataRow("daily at 9\nAM", "0 9 * * *")]
     [DataRow("every day at 12am", "0 0 * * *")]
     [DataRow("daily at 12:05 PM", "5 12 * * *")]
     [DataRow("weekdays at 18:00", "0 18 * * 1-5")]
