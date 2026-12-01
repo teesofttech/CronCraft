@@ -5,7 +5,7 @@
 
 ---
 
-[Documentation](https://teesofttech.github.io/CronCraft/docs/) · [Cron playground](https://teesofttech.github.io/CronCraft/#playground)
+[Documentation](https://teesofttech.github.io/CronCraft/docs/) · [Cron playground](https://teesofttech.github.io/CronCraft/playground/)
 
 ## 🤔 Why CronCraft?
 

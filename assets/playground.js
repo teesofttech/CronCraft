@@ -8,6 +8,7 @@ const result = document.querySelector("#play-result");
 const label = document.querySelector("#result-label");
 const description = document.querySelector("#result-description");
 const detail = document.querySelector("#result-detail");
+const copyButton = document.querySelector('[data-copy="result-output"]');
 let pendingUpdate;
 
 function explainExpression() {
@@ -48,5 +49,9 @@ input.addEventListener("input", () => {
   clearTimeout(pendingUpdate);
   pendingUpdate = setTimeout(explainExpression, 220);
 });
+
+// Flush pending edits before the shared copy handler reads the result.
+copyButton.addEventListener("click", explainExpression, { capture: true });
+copyButton.hidden = false;
 
 explainExpression();

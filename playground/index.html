@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Validate five-field Unix cron expressions, read their schedules, and copy the results in the CronCraft playground.">
+  <meta name="theme-color" content="#12101e">
+  <title>Cron Playground — CronCraft</title>
+  <link rel="canonical" href="https://teesofttech.github.io/CronCraft/playground/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script type="importmap">
+    { "imports": { "cronstrue": "../assets/cronstrue-browser.js" } }
+  </script>
+  <script type="module" src="../assets/playground.js"></script>
+  <script type="module" src="../assets/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="../" aria-label="CronCraft home">
+        <span class="clock-mark" aria-hidden="true"></span>
+        CronCraft
+      </a>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="../docs/">Documentation</a>
+        <a href="./" aria-current="page">Playground</a>
+      </nav>
+      <a class="github-link" href="https://github.com/teesofttech/CronCraft">
+        GitHub <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="hero" id="main-content">
+    <div class="shell playground-layout">
+      <h1>Cron playground</h1>
+      <p class="hero-summary">Enter an expression to check its syntax and read the schedule in plain English.</p>
+
+      <section class="playground" id="playground" aria-labelledby="playground-title">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="panel-icon" aria-hidden="true">&gt;_</span>
+            <h2 id="playground-title">Expression editor</h2>
+          </div>
+          <a class="dialect" href="../docs/#syntax">Five-field Unix</a>
+        </div>
+        <div class="panel-body">
+          <form id="cron-form">
+            <label class="console-label" for="cron-expression">Cron expression</label>
+            <div class="expression-row">
+              <input id="cron-expression" name="expression" value="0 9 * * MON-FRI" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="256" aria-describedby="playground-scope">
+              <button class="explain-button" type="submit">Explain <span aria-hidden="true">↵</span></button>
+            </div>
+          </form>
+
+          <dl class="cron-fields" aria-label="Expression fields">
+            <div><dt>Minute</dt><dd data-field="0">0</dd></div>
+            <div><dt>Hour</dt><dd data-field="1">9</dd></div>
+            <div><dt>Day of month</dt><dd data-field="2">*</dd></div>
+            <div><dt>Month</dt><dd data-field="3">*</dd></div>
+            <div><dt>Day of week</dt><dd data-field="4">MON-FRI</dd></div>
+          </dl>
+
+          <div class="presets" aria-label="Example expressions">
+            <button type="button" data-expression="0 9 * * MON-FRI" aria-pressed="true">Weekday mornings</button>
+            <button type="button" data-expression="*/15 * * * *" aria-pressed="false">Every 15 minutes</button>
+            <button type="button" data-expression="0 9 * JAN-MAR *" aria-pressed="false">January to March</button>
+          </div>
+
+          <div class="play-result" id="play-result" data-state="valid">
+            <div role="status" aria-atomic="true">
+              <p class="result-label"><span aria-hidden="true"></span><span id="result-label">Valid expression</span></p>
+              <div id="result-output">
+                <p class="result-description" id="result-description">At 09:00 AM, Monday through Friday</p>
+                <p class="result-detail" id="result-detail" hidden></p>
+              </div>
+            </div>
+            <button class="copy-button result-copy" type="button" data-copy="result-output" hidden>Copy result</button>
+          </div>
+          <p class="panel-footnote" id="playground-scope">For Quartz schedules and timezone previews, see the <a href="../docs/#preview">.NET and CLI guides</a>.</p>
+          <noscript><p class="panel-footnote">Enable JavaScript to test an expression in your browser.</p></noscript>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="../"><span class="clock-mark" aria-hidden="true"></span> CronCraft</a>
+      <nav aria-label="Footer">
+        <a href="../docs/">Documentation</a>
+        <a href="https://github.com/teesofttech/CronCraft/issues">Issues</a>
+        <a href="https://github.com/teesofttech/CronCraft/blob/master/LICENSE">MIT license</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

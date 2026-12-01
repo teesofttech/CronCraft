@@ -27,7 +27,7 @@
       </a>
       <nav class="header-nav" aria-label="Main navigation">
         <a href="./docs/">Documentation</a>
-        <a href="#playground">Playground</a>
+        <a href="./playground/">Playground</a>
       </nav>
       <a class="github-link" href="https://github.com/teesofttech/CronCraft">
         GitHub <span aria-hidden="true">↗</span>
@@ -79,10 +79,15 @@
               <button type="button" data-expression="0 9 * JAN-MAR *" aria-pressed="false">January to March</button>
             </div>
 
-            <div class="play-result" id="play-result" data-state="valid" role="status" aria-live="polite" aria-atomic="true">
-              <p class="result-label"><span aria-hidden="true"></span><span id="result-label">Valid expression</span></p>
-              <p class="result-description" id="result-description">At 09:00 AM, Monday through Friday</p>
-              <p class="result-detail" id="result-detail" hidden></p>
+            <div class="play-result" id="play-result" data-state="valid">
+              <div role="status" aria-atomic="true">
+                <p class="result-label"><span aria-hidden="true"></span><span id="result-label">Valid expression</span></p>
+                <div id="result-output">
+                  <p class="result-description" id="result-description">At 09:00 AM, Monday through Friday</p>
+                  <p class="result-detail" id="result-detail" hidden></p>
+                </div>
+              </div>
+              <button class="copy-button result-copy" type="button" data-copy="result-output" hidden>Copy result</button>
             </div>
             <p class="panel-footnote" id="playground-scope">For Quartz schedules and timezone previews, see the <a href="./docs/#preview">.NET and CLI guides</a>.</p>
             <noscript><p class="panel-footnote">Enable JavaScript to test an expression in your browser.</p></noscript>
@@ -160,6 +165,7 @@
       <a class="brand" href="./"><span class="clock-mark" aria-hidden="true"></span> CronCraft</a>
       <nav aria-label="Footer">
         <a href="./docs/">Documentation</a>
+        <a href="./playground/">Playground</a>
         <a href="https://github.com/teesofttech/CronCraft/issues">Issues</a>
         <a href="https://github.com/teesofttech/CronCraft/blob/master/LICENSE">MIT license</a>
       </nav>
