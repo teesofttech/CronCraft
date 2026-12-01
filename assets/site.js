@@ -7,7 +7,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     clearTimeout(reset);
 
     try {
-      await navigator.clipboard.writeText(target.textContent.trim());
+      await navigator.clipboard.writeText(target.innerText.trim());
       button.textContent = "Copied";
     } catch {
       const range = document.createRange();
