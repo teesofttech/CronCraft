@@ -107,7 +107,6 @@ Validation checks syntax and field bounds. The npm and .NET implementations
 share selected test fixtures, and English phrasing can vary between them.
 For Quartz schedules, localized descriptions, and timezone-aware previews,
 see the [CronCraft .NET and CLI guides](https://teesofttech.github.io/CronCraft/docs/).
-```
 
 ## Try a local build
 
